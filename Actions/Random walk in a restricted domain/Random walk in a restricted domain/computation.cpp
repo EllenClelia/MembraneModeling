@@ -1,0 +1,239 @@
+#include "computation.h"
+
+#include <math.h>
+#include "DTDoubleArrayOperators.h"
+#include "DTUtilities.h"
+#include "DTRandom.h"
+
+MyGroup Computation(const DTTable &initial,double D,double dt,
+                    const DTMask2D &mask,int seed,const DTImage &distance)
+{
+    DTTableColumnPoint2D pointsColumn = initial("startPt");
+    DTDoubleArray startPoint = pointsColumn.Points().Data();
+
+    DTTableColumnNumber numberColumn = initial("track");
+    DTDoubleArray trackIDList = numberColumn.DoubleVersion();
+    ssize_t howManyTracks = trackIDList.Length();
+
+    numberColumn = initial("startTime");
+    DTDoubleArray startTime = numberColumn.DoubleVersion();
+    
+    numberColumn = initial("endTime");
+    DTDoubleArray endTime = numberColumn.DoubleVersion();
+
+    DTCharArray maskArray = mask.MaskArray();
+    
+    DTImageChannel channel = distance(0);
+    channel = ConvertToDouble(channel);
+    DTDoubleArray distanceValues = channel.DoubleArray();
+    
+    DTMesh2DGrid grid = mask.Grid();
+    double x0 = grid.Origin().x;
+    double y0 = grid.Origin().y;
+    double h = grid.dx();
+    ssize_t maxI = mask.m()-1;
+    ssize_t maxJ = mask.n()-1;
+
+    // point_T1
+    //   DTTableColumnPoint2D pointsColumn = initial("point_T1");
+    //   DTPointCollection2D point_T1 = pointsColumn.Points();
+    // TRACK_ID
+    
+    ssize_t lengthOfPointList = trackIDList.Length()*10; // Ballpark
+    ssize_t posInOutput = 0;
+    DTMutableDoubleArray outputPoints(2,lengthOfPointList);
+    DTMutableDoubleArray outputTrackID(lengthOfPointList);
+    DTMutableDoubleArray outputTimeValues(lengthOfPointList);
+
+    ssize_t lengthOfBounceList = 500;
+    ssize_t posInBounce = 0;
+    DTMutableDoubleArray bouncePoints(2,lengthOfBounceList);
+    DTMutableDoubleArray bounceTrackID(lengthOfBounceList);
+    DTMutableDoubleArray bounceTimeValues(lengthOfBounceList);
+    DTMutableDoubleArray bounceDistance(lengthOfBounceList);
+    
+    ssize_t lengthOfStepsList = 500;
+    ssize_t posInSteps = 0;
+    DTMutableDoubleArray stepsTimeValues(lengthOfStepsList);
+    DTMutableDoubleArray stepsPoint(2,lengthOfStepsList);
+    DTMutableDoubleArray stepsDx(lengthOfStepsList);
+    DTMutableDoubleArray stepsDy(lengthOfStepsList);
+    DTMutableDoubleArray stepsTrack(lengthOfStepsList);
+    
+    DTRandom randGen(seed);
+    DTMutableDoubleArray randNumbers(2,300);
+    int timeV;
+    double scale = 1*sqrt(2*D*dt)/h; // in terms of h mask.Grid().dx();
+
+    for (ssize_t trackNumber=0;trackNumber<howManyTracks;trackNumber++) {
+        int startAt = startTime(trackNumber);
+        int endAt = endTime(trackNumber)+1;
+        double trackID = trackIDList(trackNumber);
+        if (randNumbers.n()<endAt-startAt) {
+            randNumbers = IncreaseSize(randNumbers,randNumbers.Length()+(endAt-startAt)*2);
+        }
+        randGen.Normal(randNumbers.Pointer(),(endAt-startAt)*2);
+        
+        double xPoint = startPoint(0,trackNumber);
+        double yPoint = startPoint(1,trackNumber);
+        
+        if (posInOutput+(endAt-startAt)+2>outputTrackID.Length()) {
+            ssize_t increaseBy = posInOutput+(endAt-startAt)+2;
+            outputPoints = IncreaseSize(outputPoints,2*increaseBy);
+            outputTrackID = IncreaseSize(outputTrackID,increaseBy);
+            outputTimeValues = IncreaseSize(outputTimeValues,increaseBy);
+            lengthOfPointList = outputTimeValues.Length();
+        }
+        
+        outputPoints(0,posInOutput) = xPoint;
+        outputPoints(1,posInOutput) = yPoint;
+        outputTrackID(posInOutput) = trackID;
+        outputTimeValues(posInOutput) = startAt;
+        posInOutput++;
+
+        double xPixel = (xPoint-x0)/h;
+        double yPixel = (yPoint-y0)/h;
+
+        int posInRandom = 0;
+        for (timeV=startAt;timeV<endAt;timeV++) {
+            
+            double xPixelStart = xPixel;
+            double yPixelStart = yPixel;
+
+            double stepX = scale*randNumbers(0,posInRandom);
+            double stepY = scale*randNumbers(1,posInRandom);
+            posInRandom++;
+            double length = sqrt(stepX*stepX+stepY*stepY); // Length of step in pixels.
+            
+            // Find how far away from the the boundary this pixel is
+            double distFromBoundary = distanceValues(round(xPixel),round(yPixel))/h;
+            if (distFromBoundary+length<-1 &&
+                round (xPixel+stepX)>=0 && round(yPixel+stepY)>=0 &&
+                round (xPixel+stepX)<=maxI && round(yPixel+stepY)<=maxJ) {
+                // Safe to take this step, will not cross the boundary
+                xPixel += stepX;
+                yPixel += stepY;
+            }
+            else {
+                // This will cross, or get very close to the boundary. Need to step carefully
+                if (posInBounce+100>lengthOfBounceList) {
+                    bounceTimeValues = IncreaseSize(bounceTimeValues);
+                    bounceDistance = IncreaseSize(bounceDistance);
+                    bouncePoints = IncreaseSize(bouncePoints);
+                    bounceTrackID = IncreaseSize(bounceTrackID);
+                    lengthOfBounceList = bounceTimeValues.Length();
+                }
+                double needToTravel = length;
+                
+                // Starting point
+                bounceTimeValues(posInBounce) = timeV;
+                bounceDistance(posInBounce) = needToTravel;
+                bouncePoints(0,posInBounce) = xPixel*h+x0;
+                bouncePoints(1,posInBounce) = yPixel*h+y0;
+                bounceTrackID(posInBounce) = trackID;
+                posInBounce++;
+                // Direction in terms of pixels
+                double dirX = stepX/length;
+                double dirY = stepY/length;
+                // Now march in this direction until I leave the mask or
+                // reach the travel distance, whichever happens first
+                double step = 1.0;
+                while (needToTravel>0) {
+                    if (step>needToTravel) step = needToTravel;
+                    double checkX = xPixel+dirX*step;
+                    double checkY = yPixel+dirY*step;
+                    if (checkX>=0 && checkY>=0 && checkX<=maxI && checkY<=maxJ && distanceValues(round(checkX),round(checkY))<0) {
+                        // This point is still inside the domain
+                        xPixel = checkX;
+                        yPixel = checkY;
+                        needToTravel -= step;
+                        bounceTimeValues(posInBounce) = timeV;
+                        bounceDistance(posInBounce) = needToTravel;
+                        bouncePoints(0,posInBounce) = xPixel*h+x0;
+                        bouncePoints(1,posInBounce) = yPixel*h+y0;
+                        bounceTrackID(posInBounce) = trackID;
+                        posInBounce++;
+                    }
+                    else {
+                        // Hit the boundary, can't take this step. Need to change the direction
+                        double angle = randGen.UniformHalf()*2*M_PI;
+                        dirX = cos(angle);
+                        dirY = sin(angle);
+                        // Continue the loop, this just means that I'm re-orienting
+                        // with a random new direction.
+                    }
+                    
+                }
+                // Keep the xPixel,yPixel
+            }
+                        
+            outputPoints(0,posInOutput) = x0 + xPixel*h;
+            outputPoints(1,posInOutput) = y0 + yPixel*h;
+            outputTrackID(posInOutput) = trackID;
+            outputTimeValues(posInOutput) = timeV+1;
+            posInOutput++;
+            
+            // Add to steps
+            if (posInSteps==lengthOfStepsList) {
+                stepsTimeValues = IncreaseSize(stepsTimeValues);
+                stepsPoint = IncreaseSize(stepsPoint);
+                stepsDx = IncreaseSize(stepsDx);
+                stepsDy = IncreaseSize(stepsDy);
+                stepsTrack = IncreaseSize(stepsTrack);
+                lengthOfStepsList = stepsTimeValues.Length();
+            }
+            stepsTimeValues(posInSteps) = timeV;
+            stepsPoint(0,posInSteps) = xPixelStart*h+x0;
+            stepsPoint(1,posInSteps) = yPixelStart*h+y0;
+            stepsDx(posInSteps) = (xPixel-xPixelStart)*h;
+            stepsDy(posInSteps) = (yPixel-yPixelStart)*h;
+            stepsTrack(posInSteps) = trackID;
+            posInSteps++;
+        }
+    }
+    
+
+    // Table is a list of columns
+    outputPoints = TruncateSize(outputPoints,2*posInOutput);
+    outputTrackID = TruncateSize(outputTrackID,posInOutput);
+    outputTimeValues = TruncateSize(outputTimeValues,posInOutput);
+
+    MyGroup toReturn;
+    
+    // Create the table output
+    toReturn.output = DTTable({
+        CreateTableColumn("time",outputTimeValues),
+        CreateTableColumn("point",DTPointCollection2D(outputPoints)),
+        CreateTableColumn("track",outputTrackID)
+    });
+    
+    // Create the table bounces
+    bounceTimeValues = TruncateSize(bounceTimeValues,posInBounce);
+    bounceDistance = TruncateSize(bounceDistance,posInBounce);
+    bouncePoints = TruncateSize(bouncePoints,2*posInBounce);
+    bounceTrackID = TruncateSize(bounceTrackID,posInBounce);
+
+    toReturn.bounces = DTTable({
+        CreateTableColumn("time",bounceTimeValues),
+        CreateTableColumn("distance",bounceDistance),
+        CreateTableColumn("point",DTPointCollection2D(bouncePoints)),
+        CreateTableColumn("track",bounceTrackID)
+    });
+
+    // Create the table steps
+    stepsTimeValues = TruncateSize(stepsTimeValues,posInSteps);
+    stepsPoint = TruncateSize(stepsPoint,2*posInSteps);
+    stepsDx = TruncateSize(stepsDx,posInSteps);
+    stepsDy = TruncateSize(stepsDy,posInSteps);
+    stepsTrack = TruncateSize(stepsTrack,posInSteps);
+
+    toReturn.steps = DTTable({
+        CreateTableColumn("time",stepsTimeValues),
+        CreateTableColumn("point",DTPointCollection2D(stepsPoint)),
+        CreateTableColumn("stepX",stepsDx),
+        CreateTableColumn("stepY",stepsDy),
+        CreateTableColumn("track",stepsTrack)
+    });
+
+    return toReturn;
+}
