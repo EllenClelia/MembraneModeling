@@ -55,7 +55,8 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
     ssize_t lengthOfStepsList = 500;
     ssize_t posInSteps = 0;
     DTMutableDoubleArray stepsTimeValues(lengthOfStepsList);
-    DTMutableDoubleArray stepsPoint(2,lengthOfStepsList);
+    DTMutableDoubleArray stepsStartPoint(2,lengthOfStepsList);
+    DTMutableDoubleArray stepsEndPoint(2,lengthOfStepsList);
     DTMutableDoubleArray stepsDx(lengthOfStepsList);
     DTMutableDoubleArray stepsDy(lengthOfStepsList);
     DTMutableDoubleArray stepsTrack(lengthOfStepsList);
@@ -176,15 +177,18 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
             // Add to steps
             if (posInSteps==lengthOfStepsList) {
                 stepsTimeValues = IncreaseSize(stepsTimeValues);
-                stepsPoint = IncreaseSize(stepsPoint);
+                stepsStartPoint = IncreaseSize(stepsStartPoint);
+                stepsEndPoint = IncreaseSize(stepsEndPoint);
                 stepsDx = IncreaseSize(stepsDx);
                 stepsDy = IncreaseSize(stepsDy);
                 stepsTrack = IncreaseSize(stepsTrack);
                 lengthOfStepsList = stepsTimeValues.Length();
             }
             stepsTimeValues(posInSteps) = timeV;
-            stepsPoint(0,posInSteps) = xPixelStart*h+x0;
-            stepsPoint(1,posInSteps) = yPixelStart*h+y0;
+            stepsStartPoint(0,posInSteps) = xPixelStart*h+x0;
+            stepsStartPoint(1,posInSteps) = yPixelStart*h+y0;
+            stepsEndPoint(0,posInSteps) = xPixel*h+x0;
+            stepsEndPoint(1,posInSteps) = yPixel*h+y0;
             stepsDx(posInSteps) = (xPixel-xPixelStart)*h;
             stepsDy(posInSteps) = (yPixel-yPixelStart)*h;
             stepsTrack(posInSteps) = trackID;
@@ -222,18 +226,21 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
 
     // Create the table steps
     stepsTimeValues = TruncateSize(stepsTimeValues,posInSteps);
-    stepsPoint = TruncateSize(stepsPoint,2*posInSteps);
+    stepsStartPoint = TruncateSize(stepsStartPoint,2*posInSteps);
+    stepsEndPoint = TruncateSize(stepsEndPoint,2*posInSteps);
     stepsDx = TruncateSize(stepsDx,posInSteps);
     stepsDy = TruncateSize(stepsDy,posInSteps);
     stepsTrack = TruncateSize(stepsTrack,posInSteps);
 
     toReturn.steps = DTTable({
-        CreateTableColumn("time",stepsTimeValues),
-        CreateTableColumn("point",DTPointCollection2D(stepsPoint)),
-        CreateTableColumn("stepX",stepsDx),
-        CreateTableColumn("stepY",stepsDy),
-        CreateTableColumn("track",stepsTrack)
-    });
+         CreateTableColumn("time",stepsTimeValues),
+         CreateTableColumn("deltaX",stepsDx),
+         CreateTableColumn("deltaY",stepsDy),
+         CreateTableColumn("point_T",DTPointCollection2D(stepsStartPoint)),
+         CreateTableColumn("point_T1",DTPointCollection2D(stepsEndPoint)),
+         CreateTableColumn("TRACK_ID",stepsTrack)
+     });
+
 
     return toReturn;
 }

@@ -48,15 +48,17 @@ void MyGroup::WriteStructure(DTDataStorage &output,std::string name)
     output.Save("steps",name+"_3N");
     output.Save("time",name+"_3T_1N");
     output.Save("Number",name+"_3T_1T");
-    output.Save("point",name+"_3T_2N");
-    output.Save("Point2D",name+"_3T_2T");
-    output.Save("stepX",name+"_3T_3N");
+    output.Save("deltaX",name+"_3T_2N");
+    output.Save("Number",name+"_3T_2T");
+    output.Save("deltaY",name+"_3T_3N");
     output.Save("Number",name+"_3T_3T");
-    output.Save("stepY",name+"_3T_4N");
-    output.Save("Number",name+"_3T_4T");
-    output.Save("track",name+"_3T_5N");
-    output.Save("Number",name+"_3T_5T");
-    output.Save(5,name+"_3T_N");
+    output.Save("point_T",name+"_3T_4N");
+    output.Save("Point2D",name+"_3T_4T");
+    output.Save("point_T1",name+"_3T_5N");
+    output.Save("Point2D",name+"_3T_5T");
+    output.Save("TRACK_ID",name+"_3T_6N");
+    output.Save("Number",name+"_3T_6T");
+    output.Save(6,name+"_3T_N");
     output.Save("Table",name+"_3T");
 
     output.Save(3,name+"_N");

@@ -95,7 +95,23 @@
 					<key>Column</key>
 					<string>YES</string>
 					<key>Name</key>
-					<string>point</string>
+					<string>deltaX</string>
+					<key>Type</key>
+					<string>Number</string>
+				</dict>
+				<dict>
+					<key>Column</key>
+					<string>YES</string>
+					<key>Name</key>
+					<string>deltaY</string>
+					<key>Type</key>
+					<string>Number</string>
+				</dict>
+				<dict>
+					<key>Column</key>
+					<string>YES</string>
+					<key>Name</key>
+					<string>point_T</string>
 					<key>Type</key>
 					<string>Point2D</string>
 				</dict>
@@ -103,23 +119,15 @@
 					<key>Column</key>
 					<string>YES</string>
 					<key>Name</key>
-					<string>stepX</string>
+					<string>point_T1</string>
 					<key>Type</key>
-					<string>Number</string>
+					<string>Point2D</string>
 				</dict>
 				<dict>
 					<key>Column</key>
 					<string>YES</string>
 					<key>Name</key>
-					<string>stepY</string>
-					<key>Type</key>
-					<string>Number</string>
-				</dict>
-				<dict>
-					<key>Column</key>
-					<string>YES</string>
-					<key>Name</key>
-					<string>track</string>
+					<string>TRACK_ID</string>
 					<key>Type</key>
 					<string>Number</string>
 				</dict>
