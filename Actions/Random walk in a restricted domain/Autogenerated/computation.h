@@ -6,6 +6,9 @@
 #include "structures.h"
 
 #include "DTProgress.h"
+class DTImage;
+class DTMask2D;
+class DTTable;
 
 MyGroup Computation(const DTTable &initial,double D,double dt,
                     const DTMask2D &mask,int seed,const DTImage &distance);
