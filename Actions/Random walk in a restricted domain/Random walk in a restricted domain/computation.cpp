@@ -4,6 +4,7 @@
 #include "DTDoubleArrayOperators.h"
 #include "DTUtilities.h"
 #include "DTRandom.h"
+#include "DTImage.h"
 
 MyGroup Computation(const DTTable &initial,double D,double dt,
                     const DTMask2D &mask,int seed,const DTImage &distance)

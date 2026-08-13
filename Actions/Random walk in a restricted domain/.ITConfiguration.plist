@@ -111,6 +111,8 @@
 					<string>Close</string>
 				</dict>
 			</array>
+			<key>Structure Requirement</key>
+			<integer>1</integer>
 			<key>Type</key>
 			<string>Image</string>
 		</dict>
@@ -121,8 +123,6 @@
 	<string>Computation</string>
 	<key>Name of Module</key>
 	<string></string>
-	<key>Name of Output</key>
-	<string>output</string>
 	<key>Name of Project</key>
 	<string>Random walk in a restricted domain</string>
 	<key>Output Structure</key>

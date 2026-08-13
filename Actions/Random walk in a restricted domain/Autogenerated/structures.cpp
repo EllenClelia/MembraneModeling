@@ -7,7 +7,7 @@
 
 // Can put this into "MyGroup.cpp"
 
-// #include "MyGroup.h" - uncomment this line
+// #include "MyGroup.h" - If you do, uncomment this line
 
 
 void MyGroup::pinfo(void) const
@@ -26,7 +26,6 @@ void MyGroup::WriteStructure(DTDataStorage &output,std::string name)
 {
     // Structure for "output"
     output.Save("output",name+"_1N");
-    output.Save("Matrix",name+"_1T");
     output.Save("time",name+"_1T_1N");
     output.Save("Number",name+"_1T_1T");
     output.Save("point",name+"_1T_2N");
@@ -37,7 +36,6 @@ void MyGroup::WriteStructure(DTDataStorage &output,std::string name)
     output.Save("Table",name+"_1T");
     // Structure for "bounces"
     output.Save("bounces",name+"_2N");
-    output.Save("Matrix",name+"_2T");
     output.Save("time",name+"_2T_1N");
     output.Save("Number",name+"_2T_1T");
     output.Save("distance",name+"_2T_2N");
@@ -50,7 +48,6 @@ void MyGroup::WriteStructure(DTDataStorage &output,std::string name)
     output.Save("Table",name+"_2T");
     // Structure for "steps"
     output.Save("steps",name+"_3N");
-    output.Save("Matrix",name+"_3T");
     output.Save("time",name+"_3T_1N");
     output.Save("Number",name+"_3T_1T");
     output.Save("deltaX",name+"_3T_2N");
@@ -71,7 +68,7 @@ void MyGroup::WriteStructure(DTDataStorage &output,std::string name)
     output.Save("Group",name);
 }
 
-extern void Write(DTDataStorage &output,std::string name,const MyGroup &var)
+void Write(DTDataStorage &output,std::string name,const MyGroup &var)
 {
     Write(output,name+"_output",var.output);
     Write(output,name+"_bounces",var.bounces);
@@ -79,14 +76,14 @@ extern void Write(DTDataStorage &output,std::string name,const MyGroup &var)
     Write(output,name,DTDoubleArray());
 }
 
-extern void Read(DTDataStorage &input,std::string name,MyGroup &var)
+void Read(DTDataStorage &input,std::string name,MyGroup &var)
 {
     Read(input,name+"_output",var.output);
     Read(input,name+"_bounces",var.bounces);
     Read(input,name+"_steps",var.steps);
 }
 
-extern void WriteOne(DTDataStorage &output,std::string name,const MyGroup &var)
+void WriteOne(DTDataStorage &output,std::string name,const MyGroup &var)
 {
     Write(output,name,var);
     output.Save("Group","Seq_"+name);
