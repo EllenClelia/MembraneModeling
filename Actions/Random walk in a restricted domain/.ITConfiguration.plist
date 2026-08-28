@@ -33,21 +33,9 @@
 				</dict>
 				<dict>
 					<key>Name</key>
-					<string># of points</string>
-					<key>Type</key>
-					<string>Number</string>
-				</dict>
-				<dict>
-					<key>Name</key>
 					<string>endTime</string>
 					<key>Type</key>
 					<string>Number</string>
-				</dict>
-				<dict>
-					<key>Name</key>
-					<string>path</string>
-					<key>Type</key>
-					<string>Path2D</string>
 				</dict>
 				<dict>
 					<key>Type</key>
@@ -55,7 +43,7 @@
 				</dict>
 			</array>
 			<key>Structure Requirement</key>
-			<integer>1</integer>
+			<integer>2</integer>
 			<key>Type</key>
 			<string>Table</string>
 		</dict>
