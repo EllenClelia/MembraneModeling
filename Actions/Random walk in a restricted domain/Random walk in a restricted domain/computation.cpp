@@ -79,6 +79,43 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
         double xPoint = startPoint(0,trackNumber);
         double yPoint = startPoint(1,trackNumber);
         
+        double xPixel = (xPoint-x0)/h;
+        double yPixel = (yPoint-y0)/h;
+
+        if (distanceValues(round(xPixel),round(yPixel))>0) {
+            // Outside the domain. Need to tweak the pixel a little bit to get into the domain
+            int i = round(xPixel);
+            int j = round(yPixel);
+            double closestValue = -10;
+            double closestI = round(xPixel);
+            double closestJ = round(yPixel);
+            if (j<maxJ && distanceValues(i,j+1)<0 && distanceValues(i,j+1)>closestValue) { // Up
+                closestI = i;
+                closestJ = j+1;
+                closestValue = distanceValues(i,j+1);
+            }
+            if (i<maxI && distanceValues(i+1,j)<0 && distanceValues(i+1,j)>closestValue) { // Right
+                closestI = i+1;
+                closestJ = j;
+                closestValue = distanceValues(i+1,j);
+            }
+            if (i>0 && distanceValues(i-1,j)<0 && distanceValues(i-1,j)>closestValue) { // Left
+                closestI = i-1;
+                closestJ = j;
+                closestValue = distanceValues(i-1,j);
+            }
+            if (j>0 && distanceValues(i,j-1)<0 && distanceValues(i,j-1)>closestValue) { // Down
+                closestI = i;
+                closestJ = j-1;
+                closestValue = distanceValues(i,j-1);
+            }
+            xPixel = closestI;
+            yPixel = closestJ;
+            xPoint = x0+xPixel*h;
+            yPoint = y0+yPixel*h;
+            if (distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
+        }
+
         if (posInOutput+(endAt-startAt)+2>outputTrackID.Length()) {
             ssize_t increaseBy = posInOutput+(endAt-startAt)+2;
             outputPoints = IncreaseSize(outputPoints,2*increaseBy);
@@ -92,9 +129,6 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
         outputTrackID(posInOutput) = trackID;
         outputTimeValues(posInOutput) = startAt;
         posInOutput++;
-
-        double xPixel = (xPoint-x0)/h;
-        double yPixel = (yPoint-y0)/h;
 
         int posInRandom = 0;
         for (timeV=startAt;timeV<endAt;timeV++) {
@@ -115,6 +149,8 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
                 // Safe to take this step, will not cross the boundary
                 xPixel += stepX;
                 yPixel += stepY;
+                
+                if (distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
             }
             else {
                 // This will cross, or get very close to the boundary. Need to step carefully
