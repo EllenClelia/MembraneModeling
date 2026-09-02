@@ -109,6 +109,29 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
                 closestJ = j-1;
                 closestValue = distanceValues(i,j-1);
             }
+            if (closestValue==-10) {
+                // Search the diagonal
+                if (j<maxJ && i<maxI && distanceValues(i+1,j+1)<0 && distanceValues(i+1,j+1)>closestValue) { // Up
+                    closestI = i+1;
+                    closestJ = j+1;
+                    closestValue = distanceValues(i+1,j+1);
+                }
+                if (j<maxJ && i>0 && distanceValues(i-1,j+1)<0 && distanceValues(i-1,j+1)>closestValue) { // Up
+                    closestI = i-1;
+                    closestJ = j+1;
+                    closestValue = distanceValues(i-1,j+1);
+                }
+                if (j>0 && i<maxI && distanceValues(i+1,j-1)<0 && distanceValues(i+1,j-1)>closestValue) { // Up
+                    closestI = i+1;
+                    closestJ = j-1;
+                    closestValue = distanceValues(i+1,j-1);
+                }
+                if (j>0 && i>0 && distanceValues(i-1,j-1)<0 && distanceValues(i-1,j-1)>closestValue) { // Up
+                    closestI = i-1;
+                    closestJ = j-1;
+                    closestValue = distanceValues(i-1,j-1);
+                }
+            }
             xPixel = closestI;
             yPixel = closestJ;
             xPoint = x0+xPixel*h;
