@@ -49,6 +49,27 @@
 		</dict>
 		<dict>
 			<key>Argument</key>
+			<string>boundary</string>
+			<key>Entries</key>
+			<array>
+				<dict>
+					<key>Name</key>
+					<string>Reflect</string>
+					<key>Value</key>
+					<string>0</string>
+				</dict>
+				<dict>
+					<key>Name</key>
+					<string>Try Again</string>
+					<key>Value</key>
+					<string>1</string>
+				</dict>
+			</array>
+			<key>Type</key>
+			<string>Number Menu</string>
+		</dict>
+		<dict>
+			<key>Argument</key>
 			<string>D</string>
 			<key>Default</key>
 			<string>0</string>

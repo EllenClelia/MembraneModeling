@@ -6,9 +6,11 @@
 #include "DTRandom.h"
 #include "DTImage.h"
 
-MyGroup Computation(const DTTable &initial,double D,double dt,
+MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                     const DTMask2D &mask,int seed,const DTImage &distance)
 {
+    // boundary==0 - reflect
+    // boundary==1 - try again
     DTTableColumnPoint2D pointsColumn = initial("startPt");
     DTDoubleArray startPoint = pointsColumn.Points().Data();
 
@@ -176,54 +178,126 @@ MyGroup Computation(const DTTable &initial,double D,double dt,
                 if (distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
             }
             else {
-                // This will cross, or get very close to the boundary. Need to step carefully
-                if (posInBounce+100>lengthOfBounceList) {
-                    bounceTimeValues = IncreaseSize(bounceTimeValues);
-                    bounceDistance = IncreaseSize(bounceDistance);
-                    bouncePoints = IncreaseSize(bouncePoints);
-                    bounceTrackID = IncreaseSize(bounceTrackID);
-                    lengthOfBounceList = bounceTimeValues.Length();
+                if (boundary==0) {
+                    // This will cross, or get very close to the boundary. Need to step carefully
+                    if (posInBounce+100>lengthOfBounceList) {
+                        bounceTimeValues = IncreaseSize(bounceTimeValues);
+                        bounceDistance = IncreaseSize(bounceDistance);
+                        bouncePoints = IncreaseSize(bouncePoints);
+                        bounceTrackID = IncreaseSize(bounceTrackID);
+                        lengthOfBounceList = bounceTimeValues.Length();
+                    }
+                    double needToTravel = length;
+                    
+                    // Starting point
+                    bounceTimeValues(posInBounce) = timeV;
+                    bounceDistance(posInBounce) = needToTravel;
+                    bouncePoints(0,posInBounce) = xPixel*h+x0;
+                    bouncePoints(1,posInBounce) = yPixel*h+y0;
+                    bounceTrackID(posInBounce) = trackID;
+                    posInBounce++;
+                    // Direction in terms of pixels
+                    double dirX = stepX/length;
+                    double dirY = stepY/length;
+                    // Now march in this direction until I leave the mask or
+                    // reach the travel distance, whichever happens first
+                    double step = 1.0;
+                    while (needToTravel>0) {
+                        if (step>needToTravel) step = needToTravel;
+                        double checkX = xPixel+dirX*step;
+                        double checkY = yPixel+dirY*step;
+                        if (checkX>=0 && checkY>=0 && checkX<=maxI && checkY<=maxJ && distanceValues(round(checkX),round(checkY))<0) {
+                            // This point is still inside the domain
+                            xPixel = checkX;
+                            yPixel = checkY;
+                            needToTravel -= step;
+                            bounceTimeValues(posInBounce) = timeV;
+                            bounceDistance(posInBounce) = needToTravel;
+                            bouncePoints(0,posInBounce) = xPixel*h+x0;
+                            bouncePoints(1,posInBounce) = yPixel*h+y0;
+                            bounceTrackID(posInBounce) = trackID;
+                            posInBounce++;
+                        }
+                        else {
+                            // Hit the boundary, can't take this step. Need to change the direction
+                            double angle = randGen.UniformHalf()*2*M_PI;
+                            dirX = cos(angle);
+                            dirY = sin(angle);
+                            // Continue the loop, this just means that I'm re-orienting
+                            // with a random new direction.
+                        }
+                        
+                    }
                 }
-                double needToTravel = length;
-                
-                // Starting point
-                bounceTimeValues(posInBounce) = timeV;
-                bounceDistance(posInBounce) = needToTravel;
-                bouncePoints(0,posInBounce) = xPixel*h+x0;
-                bouncePoints(1,posInBounce) = yPixel*h+y0;
-                bounceTrackID(posInBounce) = trackID;
-                posInBounce++;
-                // Direction in terms of pixels
-                double dirX = stepX/length;
-                double dirY = stepY/length;
-                // Now march in this direction until I leave the mask or
-                // reach the travel distance, whichever happens first
-                double step = 1.0;
-                while (needToTravel>0) {
-                    if (step>needToTravel) step = needToTravel;
-                    double checkX = xPixel+dirX*step;
-                    double checkY = yPixel+dirY*step;
-                    if (checkX>=0 && checkY>=0 && checkX<=maxI && checkY<=maxJ && distanceValues(round(checkX),round(checkY))<0) {
-                        // This point is still inside the domain
-                        xPixel = checkX;
-                        yPixel = checkY;
-                        needToTravel -= step;
+                else {
+                    // See if I can walk all the way there, if not, try again. Give up at some point
+                    int numberOfTries = 0;
+                    int maxTries = 1000;
+                    while (numberOfTries<maxTries) {
+                        
+                        if (posInBounce+100>lengthOfBounceList) {
+                            bounceTimeValues = IncreaseSize(bounceTimeValues);
+                            bounceDistance = IncreaseSize(bounceDistance);
+                            bouncePoints = IncreaseSize(bouncePoints);
+                            bounceTrackID = IncreaseSize(bounceTrackID);
+                            lengthOfBounceList = bounceTimeValues.Length();
+                        }
+                        double needToTravel = length;
+                        
+                        // Starting point
                         bounceTimeValues(posInBounce) = timeV;
                         bounceDistance(posInBounce) = needToTravel;
                         bouncePoints(0,posInBounce) = xPixel*h+x0;
                         bouncePoints(1,posInBounce) = yPixel*h+y0;
                         bounceTrackID(posInBounce) = trackID;
                         posInBounce++;
-                    }
-                    else {
+                        // Direction in terms of pixels
+                        double dirX = stepX/length;
+                        double dirY = stepY/length;
+                        // Now march in this direction until I leave the mask or
+                        // reach the travel distance, whichever happens first
+                        double step = 1.0;
+                        while (needToTravel>0) {
+                            if (step>needToTravel) step = needToTravel;
+                            double checkX = xPixel+dirX*step;
+                            double checkY = yPixel+dirY*step;
+                            if (checkX>=0 && checkY>=0 && checkX<=maxI && checkY<=maxJ && distanceValues(round(checkX),round(checkY))<0) {
+                                // This point is still inside the domain
+                                xPixel = checkX;
+                                yPixel = checkY;
+                                needToTravel -= step;
+                                bounceTimeValues(posInBounce) = timeV;
+                                bounceDistance(posInBounce) = needToTravel;
+                                bouncePoints(0,posInBounce) = xPixel*h+x0;
+                                bouncePoints(1,posInBounce) = yPixel*h+y0;
+                                bounceTrackID(posInBounce) = trackID;
+                                posInBounce++;
+                            }
+                            else {
+                                // Hit the boundary, can't take this step. Need to change the direction
+                                break;
+                            }
+                        }
+                        
+                        if (needToTravel<=0) break; // Worked
+                        
                         // Hit the boundary, can't take this step. Need to change the direction
                         double angle = randGen.UniformHalf()*2*M_PI;
                         dirX = cos(angle);
                         dirY = sin(angle);
-                        // Continue the loop, this just means that I'm re-orienting
-                        // with a random new direction.
+                        // Go back the starting point
+                        xPixel = xPixelStart;
+                        yPixel = yPixelStart;
+
+                        stepX = randGen.Normal(0.0, scale);
+                        stepY = randGen.Normal(0.0, scale);
+                        length = sqrt(stepX*stepX+stepY*stepY); // Length of step in pixels.
+
+                        numberOfTries++;
                     }
-                    
+                    if (numberOfTries==maxTries) {
+                        DTErrorMessage(""); //
+                    }
                 }
                 // Keep the xPixel,yPixel
             }

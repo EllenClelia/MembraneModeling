@@ -10,7 +10,7 @@ class DTImage;
 class DTMask2D;
 class DTTable;
 
-MyGroup Computation(const DTTable &initial,double D,double dt,
+MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                     const DTMask2D &mask,int seed,const DTImage &distance);
 
 #endif /* IT_computation_h */ 

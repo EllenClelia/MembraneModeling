@@ -20,7 +20,7 @@ int main(int argc,const char *argv[])
     DTMask2D mask;
     DTTable initial;
     double D, dt;
-    int seed;
+    int boundary, seed;
 
     {
         // Inside a scope so that the data files will be closed before the computation starts.
@@ -32,6 +32,7 @@ int main(int argc,const char *argv[])
 
         variableDataFile = DTDataFile("initial.dtbin",DTFile::ReadOnly);
         Read(variableDataFile,"initial",initial);
+        boundary = inputDataFile.ReadNumber("boundary");
         D = inputDataFile.ReadNumber("D");
         dt = inputDataFile.ReadNumber("dt");
         Read(inputDataFile,"mask",mask);
@@ -44,7 +45,7 @@ int main(int argc,const char *argv[])
 
     //DTTimer timer;
     //timer.Start();
-    MyGroup output = Computation(initial,D,dt,mask,seed,distance);
+    MyGroup output = Computation(initial,boundary,D,dt,mask,seed,distance);
     //timer.Stop(); // Use timer.Time() to get the elapsed time
 
     if (DTHowManyErrors()>0) outputFile.Save(DTHowManyErrors(),"ErrorCount"); // For error logging
