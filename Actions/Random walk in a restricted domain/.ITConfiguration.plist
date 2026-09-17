@@ -64,6 +64,12 @@
 					<key>Value</key>
 					<string>1</string>
 				</dict>
+				<dict>
+					<key>Name</key>
+					<string>Stop</string>
+					<key>Value</key>
+					<string>2</string>
+				</dict>
 			</array>
 			<key>Type</key>
 			<string>Number Menu</string>
