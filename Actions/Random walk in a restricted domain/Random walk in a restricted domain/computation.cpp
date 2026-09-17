@@ -11,6 +11,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
 {
     // boundary==0 - reflect
     // boundary==1 - try again
+    // boundary==2 - stop the trajectory
     DTTableColumnPoint2D pointsColumn = initial("startPt");
     DTDoubleArray startPoint = pointsColumn.Points().Data();
 
@@ -156,6 +157,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
         posInOutput++;
 
         int posInRandom = 0;
+        bool stopTrack = false;
         for (timeV=startAt;timeV<endAt;timeV++) {
             
             double xPixelStart = xPixel;
@@ -229,7 +231,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                         
                     }
                 }
-                else {
+                else if (boundary==1) {
                     // See if I can walk all the way there, if not, try again. Give up at some point
                     int numberOfTries = 0;
                     int maxTries = 1000;
@@ -299,7 +301,55 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                         DTErrorMessage(""); //
                     }
                 }
-                // Keep the xPixel,yPixel
+                else {
+                    // Walk to the boundary and then stop
+                    if (posInBounce+100>lengthOfBounceList) {
+                        bounceTimeValues = IncreaseSize(bounceTimeValues);
+                        bounceDistance = IncreaseSize(bounceDistance);
+                        bouncePoints = IncreaseSize(bouncePoints);
+                        bounceTrackID = IncreaseSize(bounceTrackID);
+                        lengthOfBounceList = bounceTimeValues.Length();
+                    }
+                    double needToTravel = length;
+                    
+                    // Starting point
+                    bounceTimeValues(posInBounce) = timeV;
+                    bounceDistance(posInBounce) = needToTravel;
+                    bouncePoints(0,posInBounce) = xPixel*h+x0;
+                    bouncePoints(1,posInBounce) = yPixel*h+y0;
+                    bounceTrackID(posInBounce) = trackID;
+                    posInBounce++;
+                    // Direction in terms of pixels
+                    double dirX = stepX/length;
+                    double dirY = stepY/length;
+                    // Now march in this direction until I leave the mask or
+                    // reach the travel distance, whichever happens first
+                    double step = 1.0;
+                    while (needToTravel>0) {
+                        if (step>needToTravel) step = needToTravel;
+                        double checkX = xPixel+dirX*step;
+                        double checkY = yPixel+dirY*step;
+                        if (checkX>=0 && checkY>=0 && checkX<=maxI && checkY<=maxJ && distanceValues(round(checkX),round(checkY))<0) {
+                            // This point is still inside the domain
+                            xPixel = checkX;
+                            yPixel = checkY;
+                            needToTravel -= step;
+                            bounceTimeValues(posInBounce) = timeV;
+                            bounceDistance(posInBounce) = needToTravel;
+                            bouncePoints(0,posInBounce) = xPixel*h+x0;
+                            bouncePoints(1,posInBounce) = yPixel*h+y0;
+                            bounceTrackID(posInBounce) = trackID;
+                            posInBounce++;
+                        }
+                        else {
+                            // Hit the boundary, should stop
+                            stopTrack = true;
+                            break;
+                            // Continue the loop, this just means that I'm re-orienting
+                            // with a random new direction.
+                        }
+                    }
+                }
             }
                         
             outputPoints(0,posInOutput) = x0 + xPixel*h;
@@ -327,6 +377,8 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
             stepsDy(posInSteps) = (yPixel-yPixelStart)*h;
             stepsTrack(posInSteps) = trackID;
             posInSteps++;
+            
+            if (stopTrack) break;
         }
     }
     

@@ -20,22 +20,5 @@
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "DF9F3FAF-9F0A-43F8-98CE-59177801750A"
-            shouldBeEnabled = "Yes"
-            condition = "numberOfTries&gt;1"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "Random walk in a restricted domain/computation.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "298"
-            endingLineNumber = "298"
-            landmarkName = "Computation(initial, boundary, D, dt, mask, seed, distance)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
    </Breakpoints>
 </Bucket>
