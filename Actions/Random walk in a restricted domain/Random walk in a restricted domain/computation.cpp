@@ -84,8 +84,8 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
         
         double xPixel = (xPoint-x0)/h;
         double yPixel = (yPoint-y0)/h;
-
-        if (distanceValues(round(xPixel),round(yPixel))>0) {
+        if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || // Outside the array
+            distanceValues(round(xPixel),round(yPixel))>0) { // distance needs to be negative to be inside
             // Outside the domain. Need to tweak the pixel a little bit to get into the domain
             int i = round(xPixel);
             int j = round(yPixel);
@@ -114,33 +114,62 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
             }
             if (closestValue==-10) {
                 // Search the diagonal
-                if (j<maxJ && i<maxI && distanceValues(i+1,j+1)<0 && distanceValues(i+1,j+1)>closestValue) { // Up
+                if (j<maxJ && i<maxI && distanceValues(i+1,j+1)<0 && distanceValues(i+1,j+1)>closestValue) { // +(1,1)
                     closestI = i+1;
                     closestJ = j+1;
                     closestValue = distanceValues(i+1,j+1);
                 }
-                if (j<maxJ && i>0 && distanceValues(i-1,j+1)<0 && distanceValues(i-1,j+1)>closestValue) { // Up
+                if (j<maxJ && i>0 && distanceValues(i-1,j+1)<0 && distanceValues(i-1,j+1)>closestValue) { // +(-1,1)
                     closestI = i-1;
                     closestJ = j+1;
                     closestValue = distanceValues(i-1,j+1);
                 }
-                if (j>0 && i<maxI && distanceValues(i+1,j-1)<0 && distanceValues(i+1,j-1)>closestValue) { // Up
+                if (j>0 && i<maxI && distanceValues(i+1,j-1)<0 && distanceValues(i+1,j-1)>closestValue) { // +(1,-1)
                     closestI = i+1;
                     closestJ = j-1;
                     closestValue = distanceValues(i+1,j-1);
                 }
-                if (j>0 && i>0 && distanceValues(i-1,j-1)<0 && distanceValues(i-1,j-1)>closestValue) { // Up
+                if (j>0 && i>0 && distanceValues(i-1,j-1)<0 && distanceValues(i-1,j-1)>closestValue) { // +(-1,-1)
                     closestI = i-1;
                     closestJ = j-1;
                     closestValue = distanceValues(i-1,j-1);
                 }
             }
+            if (closestValue==-10) {
+                // Go a little further, but just in the x and y direction (not all 25-9 points)
+                if (j+1<maxJ && distanceValues(i,j+2)<0 && distanceValues(i,j+2)>closestValue) { // Up
+                    closestI = i;
+                    closestJ = j+2;
+                    closestValue = distanceValues(i,j+2);
+                }
+                if (i+1<maxI && distanceValues(i+2,j)<0 && distanceValues(i+2,j)>closestValue) { // Right
+                    closestI = i+2;
+                    closestJ = j;
+                    closestValue = distanceValues(i+2,j);
+                }
+                if (i>1 && distanceValues(i-2,j)<0 && distanceValues(i-2,j)>closestValue) { // Left
+                    closestI = i-2;
+                    closestJ = j;
+                    closestValue = distanceValues(i-2,j);
+                }
+                if (j-1>0 && distanceValues(i,j-2)<0 && distanceValues(i,j-2)>closestValue) { // Down
+                    closestI = i;
+                    closestJ = j-2;
+                    closestValue = distanceValues(i,j-2);
+                }
+            }
+            if (closestValue==-10) {
+                DTErrorMessage("Still having issues moving away from the boundary");
+                continue;
+            }
             xPixel = closestI;
             yPixel = closestJ;
             xPoint = x0+xPixel*h;
             yPoint = y0+yPixel*h;
-            if (distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
+            // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
         }
+        // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
+
 
         if (posInOutput+(endAt-startAt)+2>outputTrackID.Length()) {
             ssize_t increaseBy = posInOutput+(endAt-startAt)+2;
@@ -162,7 +191,9 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
             
             double xPixelStart = xPixel;
             double yPixelStart = yPixel;
-
+            
+            // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
+            
             double stepX = scale*randNumbers(0,posInRandom);
             double stepY = scale*randNumbers(1,posInRandom);
             posInRandom++;
@@ -171,13 +202,13 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
             // Find how far away from the the boundary this pixel is
             double distFromBoundary = distanceValues(round(xPixel),round(yPixel))/h;
             if (distFromBoundary+length<-1 &&
-                round (xPixel+stepX)>=0 && round(yPixel+stepY)>=0 &&
-                round (xPixel+stepX)<=maxI && round(yPixel+stepY)<=maxJ) {
+                xPixel+stepX>=0 && yPixel+stepY>=0 &&
+                xPixel+stepX<=maxI && yPixel+stepY<=maxJ) {
                 // Safe to take this step, will not cross the boundary
                 xPixel += stepX;
                 yPixel += stepY;
                 
-                if (distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
+                // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
             }
             else {
                 if (boundary==0) {
@@ -212,6 +243,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                             // This point is still inside the domain
                             xPixel = checkX;
                             yPixel = checkY;
+                            // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
                             needToTravel -= step;
                             bounceTimeValues(posInBounce) = timeV;
                             bounceDistance(posInBounce) = needToTravel;
@@ -267,6 +299,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                                 // This point is still inside the domain
                                 xPixel = checkX;
                                 yPixel = checkY;
+                                //if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
                                 needToTravel -= step;
                                 bounceTimeValues(posInBounce) = timeV;
                                 bounceDistance(posInBounce) = needToTravel;
@@ -290,6 +323,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                         // Go back the starting point
                         xPixel = xPixelStart;
                         yPixel = yPixelStart;
+                        // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
 
                         stepX = randGen.Normal(0.0, scale);
                         stepY = randGen.Normal(0.0, scale);
@@ -333,6 +367,7 @@ MyGroup Computation(const DTTable &initial,int boundary,double D,double dt,
                             // This point is still inside the domain
                             xPixel = checkX;
                             yPixel = checkY;
+                            // if (xPixel<0 || yPixel<0 || xPixel>maxI || yPixel>maxJ || distanceValues(round(xPixel),round(yPixel))>0) DTErrorMessage("");
                             needToTravel -= step;
                             bounceTimeValues(posInBounce) = timeV;
                             bounceDistance(posInBounce) = needToTravel;
