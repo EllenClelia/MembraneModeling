@@ -2,3 +2,6 @@ Actions/Random walk in a restricted domain/Random walk in a restricted domain.xc
 Actions/.DS_Store
 Actions/Random walk in a restricted domain/.DS_Store
 Actions/Random walk in a restricted domain/Random walk in a restricted domain.xcodeproj/project.xcworkspace/xcuserdata/ellencleliaoshaughnessy.xcuserdatad/UserInterfaceState.xcuserstate
+*.xcuserstate
+*.xcbkptlist
+*.xcworkspacedata
