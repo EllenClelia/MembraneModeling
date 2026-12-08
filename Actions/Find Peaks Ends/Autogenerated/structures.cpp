@@ -25,32 +25,36 @@ void returnGroup::WriteStructure(DTDataStorage &output,std::string name)
 {
     // Structure for "maxDistance"
     output.Save("maxDistance",name+"_1N");
-    output.Save("angle",name+"_1T_1N");
+    output.Save("mitoID",name+"_1T_1N");
     output.Save("Number",name+"_1T_1T");
-    output.Save("value",name+"_1T_2N");
+    output.Save("angle",name+"_1T_2N");
     output.Save("Number",name+"_1T_2T");
-    output.Save("arcLength",name+"_1T_3N");
+    output.Save("value",name+"_1T_3N");
     output.Save("Number",name+"_1T_3T");
-    output.Save("minValue",name+"_1T_4N");
+    output.Save("arcLength",name+"_1T_4N");
     output.Save("Number",name+"_1T_4T");
-    output.Save("maxValue",name+"_1T_5N");
+    output.Save("minValue",name+"_1T_5N");
     output.Save("Number",name+"_1T_5T");
-    output.Save(5,name+"_1T_N");
+    output.Save("maxValue",name+"_1T_6N");
+    output.Save("Number",name+"_1T_6T");
+    output.Save(6,name+"_1T_N");
     output.Save("Table",name+"_1T");
 
     // Structure for "extrema"
     output.Save("extrema",name+"_2N");
-    output.Save("angle",name+"_2T_1N");
+    output.Save("mitoID",name+"_2T_1N");
     output.Save("Number",name+"_2T_1T");
-    output.Save("arcLength",name+"_2T_2N");
+    output.Save("angle",name+"_2T_2N");
     output.Save("Number",name+"_2T_2T");
-    output.Save("value",name+"_2T_3N");
+    output.Save("arcLength",name+"_2T_3N");
     output.Save("Number",name+"_2T_3T");
-    output.Save("type",name+"_2T_4N");
+    output.Save("value",name+"_2T_4N");
     output.Save("Number",name+"_2T_4T");
-    output.Save("point",name+"_2T_5N");
-    output.Save("Point2D",name+"_2T_5T");
-    output.Save(5,name+"_2T_N");
+    output.Save("type",name+"_2T_5N");
+    output.Save("Number",name+"_2T_5T");
+    output.Save("point",name+"_2T_6N");
+    output.Save("Point2D",name+"_2T_6T");
+    output.Save(6,name+"_2T_N");
     output.Save("Table",name+"_2T");
 
     output.Save(2,name+"_N");

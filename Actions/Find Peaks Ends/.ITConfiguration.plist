@@ -110,6 +110,12 @@
 		</dict>
 		<dict>
 			<key>Name</key>
+			<string>mitoID</string>
+			<key>Type</key>
+			<string>Number</string>
+		</dict>
+		<dict>
+			<key>Name</key>
 			<string>angle</string>
 			<key>Type</key>
 			<string>Number</string>
@@ -147,6 +153,12 @@
 			<string>extrema</string>
 			<key>Type</key>
 			<string>Table</string>
+		</dict>
+		<dict>
+			<key>Name</key>
+			<string>mitoID</string>
+			<key>Type</key>
+			<string>Number</string>
 		</dict>
 		<dict>
 			<key>Name</key>

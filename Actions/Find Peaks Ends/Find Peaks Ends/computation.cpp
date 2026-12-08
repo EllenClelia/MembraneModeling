@@ -265,7 +265,6 @@ returnGroup Computation(const DTTable &Table,int segments,int radius,
                     // this is a maxima. It is possible to get two maxima next to each other.
                     // Should exclude the smaller one, since there is no minima in between when this happens.
                     if (extremaValue(pos)>valueOfExtrema) {
-                        DTErrorMessage("Make sure this does the right thing");
                         extremaType(posOfMaxima) = 2;
                         break;
                     }
