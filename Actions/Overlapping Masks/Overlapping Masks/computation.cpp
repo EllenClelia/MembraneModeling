@@ -77,7 +77,6 @@ DTTable Computation(const DTTable &first,const DTTable &second)
                     }
                     listOfOverlaps(posInOverlaps++) = MaskOverlap(ij,firstRow,secondRow);
                 }
-                positionInFirst(ij) = row;
             }
         }
     }
