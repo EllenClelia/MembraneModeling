@@ -9,6 +9,7 @@
 class DTTable;
 
 returnGroup Computation(const DTTable &Table,int segments,int radius,
-                        double arcSearchRadius,double separation);
+                        double arcSearchRadius,double separation,
+                        double smoothing);
 
 #endif /* IT_computation_h */ 

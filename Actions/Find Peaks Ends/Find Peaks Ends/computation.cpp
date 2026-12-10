@@ -13,7 +13,8 @@ struct criticalPair {
 };
 
 returnGroup Computation(const DTTable &Table,int segments,int radius,
-                        double arcSearchRadius,double separation)
+                        double arcSearchRadius,double separation,
+                        double smoothing)
 {
     if (segments<100) segments = 100;
     
@@ -52,7 +53,34 @@ returnGroup Computation(const DTTable &Table,int segments,int radius,
     }
     DTMutableDoubleArray mitoIDList(segments);
     DTMutableDoubleArray valueByAngle(segments);
+    DTMutableDoubleArray valueByAngleSmooth(segments);
     DTMutableDoubleArray arcLengthByAngle(segments);
+
+    int radiusOfSmoothing = 0;
+    int centerOfSmoothing = 0;
+    DTMutableDoubleArray smoothingWeight;
+    if (smoothing>0) {
+        // The kernel scales like exp(-(angle^2)/(2*smoothing^2))
+        // Threshold by something small, like 10^{-3}
+        // exp(-(angle^2)/(2*smoothing^2)) = 0.001
+        // -(angle^2)/(2*smoothing^2)) = log(0.001)
+        // angle = sqrt((-log(0.001))*(2*smoothing^2))
+        radiusOfSmoothing = round(sqrt((-log(0.001))*2)*smoothing/dtheta);
+        if (radiusOfSmoothing>segments/2) radiusOfSmoothing = segments/2;
+        centerOfSmoothing = radiusOfSmoothing;
+        smoothingWeight = DTMutableDoubleArray(2*radiusOfSmoothing+1);
+        smoothingWeight(radiusOfSmoothing) = 1;
+        double radiusG = smoothing/dtheta;
+        for (int off=1;off<=radiusOfSmoothing;off++) {
+            smoothingWeight(centerOfSmoothing-off) = smoothingWeight(centerOfSmoothing+off) = exp(-(off*off)/(2*radiusG*radiusG));
+        }
+        // Normalize this vector
+        double sum = 0;
+        for (int i=0;i<smoothingWeight.Length();i++) {
+            sum += smoothingWeight(i);
+        }
+        smoothingWeight /= sum;
+    }
 
     for (ssize_t rowNumber=0;rowNumber<howManyRows;rowNumber++) {
         
@@ -145,6 +173,20 @@ returnGroup Computation(const DTTable &Table,int segments,int radius,
             // Positive rotation
             
             totalArcLength += lengthOfThisSegment;
+        }
+        
+        if (smoothing>0) {
+            // Need to smooth the valueByAngle, but do that in a periodic fashion
+            for (int i=0;i<segments;i++) {
+                double sum = 0;
+                for (int j=-radiusOfSmoothing;j<=radiusOfSmoothing;j++) {
+                    int index = (i+j+segments)%segments;
+                    sum += valueByAngle(index)*smoothingWeight(centerOfSmoothing+j);
+                }
+                valueByAngleSmooth(i) = sum;
+            }
+            
+            CopyValues(valueByAngle,valueByAngleSmooth);
         }
         
         // Now compute a windowed maxima/minima for the center portion
@@ -299,7 +341,7 @@ returnGroup Computation(const DTTable &Table,int segments,int radius,
                     }
                     else {
                         // this is a maxima, should I exit?
-                        DTErrorMessage("Two maxima");
+                        // DTErrorMessage("Two maxima");
                     }
                     pos--;
                 }

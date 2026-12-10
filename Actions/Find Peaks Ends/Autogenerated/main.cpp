@@ -15,7 +15,7 @@ int main(int argc,const char *argv[])
     DTSetArguments(argc,argv);
 
     DTTable Table;
-    double arcSearchRadius, separation;
+    double arcSearchRadius, separation, smoothing;
     int segments, radius;
 
     {
@@ -32,6 +32,7 @@ int main(int argc,const char *argv[])
         radius = inputDataFile.ReadNumber("radius");
         arcSearchRadius = inputDataFile.ReadNumber("arcSearchRadius");
         separation = inputDataFile.ReadNumber("separation");
+        smoothing = inputDataFile.ReadNumber("smoothing");
     }
 
     DTDataFile outputFile("Output.dtbin",DTFile::NewReadWrite);
@@ -39,7 +40,7 @@ int main(int argc,const char *argv[])
     //DTTimer timer;
     //timer.Start();
     returnGroup output = Computation(Table,segments,radius,arcSearchRadius,
-                                     separation);
+                                     separation,smoothing);
     //timer.Stop(); // Use timer.Time() to get the elapsed time
 
     if (DTHowManyErrors()>0) outputFile.Save(DTHowManyErrors(),"ErrorCount"); // For error logging

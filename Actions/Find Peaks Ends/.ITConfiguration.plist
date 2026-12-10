@@ -85,6 +85,14 @@
 			<key>Type</key>
 			<string>Number</string>
 		</dict>
+		<dict>
+			<key>Argument</key>
+			<string>smoothing</string>
+			<key>Default</key>
+			<string>0</string>
+			<key>Type</key>
+			<string>Number</string>
+		</dict>
 	</array>
 	<key>Language</key>
 	<string>C++</string>
